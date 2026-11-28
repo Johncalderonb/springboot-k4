@@ -1,9 +1,11 @@
 package com.k4.proyecto_k4.controller;
 
+import com.k4.proyecto_k4.dto.request.ActualizarNombreProductoDto;
 import com.k4.proyecto_k4.dto.request.ProductoRequestDto;
 import com.k4.proyecto_k4.dto.response.ProductoResponseDto;
 import com.k4.proyecto_k4.service.ProductoService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -11,59 +13,53 @@ import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
 import java.util.List;
 
-// Capa web: recibe las peticiones HTTP y responde en JSON
-@RestController
-@RequestMapping("/productos")
+@RestController //permite gestionar las solicitudes http.
+//http://localhost:8080/api/producto
+@RequestMapping("/api/producto")//url o el path que redirigirá a nuestra API.
+@RequiredArgsConstructor
 public class ProductoController {
-
     private final ProductoService productoService;
-
-    public ProductoController(ProductoService productoService) {
-        this.productoService = productoService;
-    }
-
-    // GET http://localhost:8080/productos
-    @GetMapping
-    public List<ProductoResponseDto> listar() {
-        return productoService.listar();
-    }
-
-    // GET http://localhost:8080/productos/1
-    @GetMapping("/{id}")
-    public ProductoResponseDto buscar(@PathVariable Long id) {
-        return productoService.buscarId(id);
-    }
-
-    // POST http://localhost:8080/productos  (body JSON)
     @PostMapping
-    public ResponseEntity<ProductoResponseDto> crear(@Valid @RequestBody ProductoRequestDto dto) {
+    public ResponseEntity<ProductoResponseDto> crear(@Valid @RequestBody ProductoRequestDto dto){
         return ResponseEntity.status(HttpStatus.CREATED).body(productoService.guardar(dto));
     }
-
-    // PUT http://localhost:8080/productos/1  (body JSON)
+    //http://localhost:8080/api/producto/1
     @PutMapping("/{id}")
-    public ProductoResponseDto actualizar(@PathVariable Long id, @Valid @RequestBody ProductoRequestDto dto) {
-        return productoService.actualizar(dto, id);
+    public ResponseEntity<ProductoResponseDto> update(@Valid @RequestBody ProductoRequestDto dto,@PathVariable Long id){
+        return ResponseEntity.ok().body(productoService.actualizar(dto,id));
     }
-
-    // DELETE http://localhost:8080/productos/1
+    @GetMapping
+    public ResponseEntity<List<ProductoResponseDto>> listar(){
+        return ResponseEntity.ok(productoService.listar());
+    }
+    @GetMapping("/{id}")
+    public ResponseEntity<ProductoResponseDto> buscarId(@PathVariable Long id){
+        return ResponseEntity.ok(productoService.buscarId(id));
+    }
+    //http://localhost:8080/api/producto/1
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
+    public ResponseEntity<Void> eliminar(@PathVariable Long id){
         productoService.eliminar(id);
-        return ResponseEntity.noContent().build();
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
-
-    // GET http://localhost:8080/productos/precio-compra-mayor?precio=10000
+    //http://localhost:8080/api/producto/1/nombre
+    @PatchMapping("/{id}/nombre")
+    public ResponseEntity<ProductoResponseDto> actualizarSoloNombre(
+            @PathVariable Long id,
+            @RequestBody ActualizarNombreProductoDto dto
+            ){
+        return ResponseEntity.ok(productoService.actualizarNombre(id, dto.nombre()));
+    }
+    //http://localhost:8080/api/producto/precio-compra-mayor?precio=10000
     @GetMapping("/precio-compra-mayor")
-    public List<ProductoResponseDto> filtrarPrecioCompraMayorQue(@RequestParam BigDecimal precio) {
-        return productoService.filtrarPrecioCompraMayorQue(precio);
+    public ResponseEntity<List<ProductoResponseDto>> filtrarPrecioCompraMayorQue(@RequestParam BigDecimal precio){
+        return ResponseEntity.ok(productoService.filtrarPrecioCompraMayorQue(precio));
     }
-
-    // GET http://localhost:8080/productos/filtrar?nombre=papa&precio=10000&marca=campesino
+    //http://localhost:8080/api/producto/filtrar?nombre=papa&precio=10000&marca=campesino
     @GetMapping("/filtrar")
-    public List<ProductoResponseDto> filtrarNombrePrecioVentaMarca(@RequestParam String nombre,
-                                                                   @RequestParam BigDecimal precio,
-                                                                   @RequestParam String marca) {
-        return productoService.filtrarNombrePrecioVentaMarca(nombre, precio, marca);
+    public ResponseEntity<List<ProductoResponseDto>> filtrarNombrePrecioVentaMarca(@RequestParam String nombre,
+                                                                                   @RequestParam BigDecimal precio,
+                                                                                   @RequestParam String marca){
+        return ResponseEntity.ok(productoService.filtrarNombrePrecioVentaMarca(nombre, precio, marca));
     }
 }

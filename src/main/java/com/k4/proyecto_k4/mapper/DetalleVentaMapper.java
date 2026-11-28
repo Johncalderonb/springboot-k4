@@ -35,7 +35,7 @@ public class DetalleVentaMapper {
                 dtoVenta);
     }
 
-    public void updateEntityFromDto(DetalleVentaRequestDto dto, DetalleVenta detalleVenta,
+    public void updateEntityFromDto(DetalleVenta detalleVenta, DetalleVentaRequestDto dto,
                                     Producto producto, Venta venta) {
         if (dto == null || detalleVenta == null) return;
         detalleVenta.setCantidad(dto.cantidad());

@@ -14,6 +14,8 @@ public interface ProductoService {
     ProductoResponseDto buscarId(Long id);
     void eliminar(Long id);
 
+    ProductoResponseDto actualizarNombre(Long id, String nuevoNombre);
+
     //Las funciones que harán uso del contrato en el repository
     List<ProductoResponseDto> filtrarPrecioCompraMayorQue(BigDecimal precio);
 
