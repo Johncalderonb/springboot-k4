@@ -10,6 +10,6 @@ public interface VentaService {
     VentaResponseDto guardar(VentaRequestDto dto);
     VentaResponseDto actualizar(VentaRequestDto dto, Long id);
     List<VentaResponseDto> listar();
-    VentaResponseDto buscarPorId(Long id);
+    VentaResponseDto buscarId(Long id);
     void eliminar(Long id);
 }

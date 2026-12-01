@@ -9,8 +9,6 @@ import com.k4.proyecto_k4.model.Producto;
 import com.k4.proyecto_k4.model.Venta;
 import org.springframework.stereotype.Component;
 
-import java.math.BigDecimal;
-
 @Component
 public class DetalleVentaMapper {
 
@@ -20,7 +18,7 @@ public class DetalleVentaMapper {
         detalleVenta.setCantidad(dto.cantidad());
         detalleVenta.setProducto(producto);
         detalleVenta.setVenta(venta);
-        detalleVenta.setSubtotal(calcularSubtotal(producto, dto.cantidad()));
+        detalleVenta.setSubtotal(dto.subtotal());
         return detalleVenta;
     }
 
@@ -41,12 +39,6 @@ public class DetalleVentaMapper {
         detalleVenta.setCantidad(dto.cantidad());
         detalleVenta.setProducto(producto);
         detalleVenta.setVenta(venta);
-        detalleVenta.setSubtotal(calcularSubtotal(producto, dto.cantidad()));
-    }
-
-    // subtotal = precioVenta del producto * cantidad
-    private BigDecimal calcularSubtotal(Producto producto, Integer cantidad) {
-        if (producto == null || cantidad == null) return null;
-        return producto.getPrecioVenta().multiply(BigDecimal.valueOf(cantidad));
+        detalleVenta.setSubtotal(dto.subtotal());
     }
 }
