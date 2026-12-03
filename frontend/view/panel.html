@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel | Tienda K4</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+
+<!-- ================= MENÚ LATERAL ================= -->
+<aside class="sidebar">
+    <div class="marca"><span class="login-logo mini">K4</span> Tienda K4</div>
+    <div class="usuario"><span class="avatar">J</span> John</div>
+    <nav>
+        <button class="nav-item activo" data-seccion="productos">📦 Productos</button>
+        <button class="nav-item" data-seccion="ventas">🧾 Ventas</button>
+        <button class="nav-item" data-seccion="detalles">📋 Detalles de venta</button>
+    </nav>
+    <button class="btn btn-ghost" id="btnSalir">Cerrar sesión</button>
+</aside>
+
+<main class="contenido">
+
+    <!-- Tarjetas de resumen -->
+    <section class="resumen" id="resumenGeneral">
+        <div class="tarjeta"><span>Productos</span><strong id="totalProductos">0</strong></div>
+        <div class="tarjeta"><span>Ventas</span><strong id="totalVentas">0</strong></div>
+        <div class="tarjeta"><span>Detalles</span><strong id="totalDetalles">0</strong></div>
+        <div class="tarjeta"><span>Total vendido</span><strong id="totalVendido">$0</strong></div>
+    </section>
+
+    <!-- ================= PRODUCTOS ================= -->
+    <section id="seccion-productos" class="seccion activa">
+        <div class="encabezado">
+            <h2>Productos</h2>
+            <button class="btn btn-primary" id="btnNuevoProducto">+ Nuevo producto</button>
+        </div>
+
+        <div class="filtros">
+            <input type="number" id="idProducto" class="corto" placeholder="ID" min="1">
+            <button class="btn btn-secondary" id="btnBuscarProductoId">Buscar ID</button>
+            <input type="text" id="buscarProducto" placeholder="Buscar por nombre o marca...">
+            <input type="number" id="filtroPrecioCompra" placeholder="Precio compra mayor a..." min="0">
+            <button class="btn btn-secondary" id="btnFiltroPrecio">Filtrar precio</button>
+            <button class="btn btn-secondary" id="btnFiltroAvanzado">Filtro avanzado</button>
+            <button class="btn btn-ghost" id="btnLimpiarFiltros">Limpiar</button>
+        </div>
+
+        <div class="tabla-contenedor">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th><th>Nombre</th><th>Marca</th><th>Precio compra</th>
+                    <th>Precio venta</th><th>Stock</th><th>Acciones</th>
+                </tr>
+                </thead>
+                <tbody id="tablaProductos"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ================= VENTAS =================
+         Registrar venta:
+           Izquierda: buscar productos (GET /api/producto) y armar el listado (serán los detalles).
+           Derecha: cliente, con cuánto pagó y los vueltos (POST /api/venta + POST /api/detalle).
+         Abajo: historial de ventas (GET, PUT, DELETE /api/venta).
+    ============================================ -->
+    <section id="seccion-ventas" class="seccion">
+        <div class="encabezado">
+            <h2>Registrar venta</h2>
+        </div>
+
+        <div class="pos">
+            <!-- ---------- IZQUIERDA: productos de la venta ---------- -->
+            <div class="pos-izquierda tarjeta-blanca">
+                <label for="posBuscar">🔎 Productos disponibles</label>
+                <input type="text" id="posBuscar" autocomplete="off"
+                       placeholder="Filtrar por ID, nombre o marca (Enter agrega el primero)">
+
+                <!-- Catálogo: todos los productos de GET /api/producto con botón Agregar -->
+                <div class="catalogo" id="posCatalogo"></div>
+
+                <div class="pos-acciones">
+                    <div class="total-grande" id="posTotalGrande">$ 0</div>
+                    <button class="btn btn-primary" id="btnRealizarVenta">🛒 Realizar Venta</button>
+                    <button class="btn btn-danger" id="btnVaciarListado">🗑️ Vaciar Listado</button>
+                </div>
+
+                <div class="tabla-contenedor">
+                    <table class="tabla-pos">
+                        <thead>
+                        <tr><th>Código</th><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Total</th><th>Opciones</th></tr>
+                        </thead>
+                        <tbody id="tablaCarrito"></tbody>
+                    </table>
+                </div>
+                <p class="muted small" id="posConteo">Mostrando 0 registros</p>
+            </div>
+
+            <!-- ---------- DERECHA: datos de la venta y vueltos ---------- -->
+            <div class="pos-derecha">
+                <form class="tarjeta-blanca" id="formPos" novalidate>
+                    <label>👤 Cliente (ID) <span class="req">*</span></label>
+                    <input type="number" name="cliente" id="posCliente" min="1" placeholder="Ej: 101">
+
+                    <label>💵 Pagó con <span class="req">*</span></label>
+                    <input type="number" id="posEfectivo" min="0" placeholder="Dinero que entrega el cliente">
+                    <label class="check"><input type="checkbox" id="posExacto"> Pagó exacto</label>
+                    <p class="form-error"></p>
+                </form>
+
+                <div class="tarjeta-blanca factura-resumen">
+                    <div class="fila"><span>CANTIDAD DE PRODUCTOS</span><span id="posItems">0</span></div>
+                    <div class="fila total"><span>TOTAL</span><span id="posTotal">$ 0</span></div>
+                    <div class="fila"><span>PAGÓ CON</span><span id="posMonto">$ 0</span></div>
+                    <div class="fila vueltos"><span>VUELTOS</span><span id="posVuelto">$ 0</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="encabezado espacio-arriba">
+            <h2>Historial de ventas</h2>
+        </div>
+
+        <div class="filtros">
+            <input type="number" id="idVenta" class="corto" placeholder="ID" min="1">
+            <button class="btn btn-secondary" id="btnBuscarVentaId">Buscar ID</button>
+            <button class="btn btn-ghost" id="btnLimpiarVentas">Limpiar</button>
+        </div>
+
+        <div class="tabla-contenedor">
+            <table>
+                <thead>
+                <tr><th>ID</th><th>Cliente</th><th>Total</th><th>Vueltos</th><th>Acciones</th></tr>
+                </thead>
+                <tbody id="tablaVentas"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ================= DETALLES ================= -->
+    <section id="seccion-detalles" class="seccion">
+        <div class="encabezado">
+            <h2>Detalles de venta</h2>
+            <button class="btn btn-primary" id="btnNuevoDetalle">+ Nuevo detalle</button>
+        </div>
+
+        <div class="filtros">
+            <input type="number" id="idDetalle" class="corto" placeholder="ID" min="1">
+            <button class="btn btn-secondary" id="btnBuscarDetalleId">Buscar ID</button>
+            <button class="btn btn-ghost" id="btnLimpiarDetalles">Limpiar</button>
+            <select id="filtroDetalleVenta">
+                <option value="">Todas las ventas</option>
+            </select>
+        </div>
+
+        <div class="tabla-contenedor">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th><th>Venta</th><th>Producto</th><th>Marca</th>
+                    <th>Cantidad</th><th>Subtotal</th><th>Acciones</th>
+                </tr>
+                </thead>
+                <tbody id="tablaDetalles"></tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<!-- ======================================================
+     VENTANAS (MODALES)
+     Los "name" de cada input son iguales a los campos del
+     RequestDto, así los errores de @Valid se pintan solos.
+====================================================== -->
+
+<!-- Producto: crear / editar -->
+<div class="modal" id="modalProducto">
+    <div class="ventana">
+        <header><h3 id="tituloProducto">Nuevo producto</h3><button class="cerrar" data-cerrar>×</button></header>
+        <form id="formProducto" novalidate>
+            <input type="hidden" name="registroId">
+            <div class="grid-2">
+                <div><label>Nombre</label><input name="nombre" placeholder="Celular"></div>
+                <div><label>Marca</label><input name="marca" placeholder="Samsung"></div>
+                <div><label>Precio compra</label><input name="precioCompra" type="number" step="0.01" min="0"></div>
+                <div><label>Precio venta</label><input name="precioVenta" type="number" step="0.01" min="0"></div>
+                <div><label>Stock</label><input name="stock" type="number" min="0"></div>
+            </div>
+            <p class="form-error"></p>
+            <footer>
+                <button type="button" class="btn btn-ghost" data-cerrar>Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar</button>
+            </footer>
+        </form>
+    </div>
+</div>
+
+<!-- Producto: cambiar solo el nombre (PATCH) -->
+<div class="modal" id="modalNombre">
+    <div class="ventana pequena">
+        <header><h3>Cambiar nombre</h3><button class="cerrar" data-cerrar>×</button></header>
+        <form id="formNombre" novalidate>
+            <input type="hidden" name="registroId">
+            <label>Nuevo nombre</label><input name="nombre">
+            <p class="form-error"></p>
+            <footer>
+                <button type="button" class="btn btn-ghost" data-cerrar>Cancelar</button>
+                <button type="submit" class="btn btn-primary">Actualizar</button>
+            </footer>
+        </form>
+    </div>
+</div>
+
+<!-- Producto: filtro avanzado (nombre + precio venta + marca) -->
+<div class="modal" id="modalFiltro">
+    <div class="ventana pequena">
+        <header><h3>Filtro avanzado</h3><button class="cerrar" data-cerrar>×</button></header>
+        <form id="formFiltro" novalidate>
+            <label>Nombre exacto</label><input name="nombre" required>
+            <label>Precio venta mayor a</label><input name="precio" type="number" min="0" required>
+            <label>Marca</label><input name="marca" required>
+            <p class="form-error"></p>
+            <footer>
+                <button type="button" class="btn btn-ghost" data-cerrar>Cancelar</button>
+                <button type="submit" class="btn btn-primary">Buscar</button>
+            </footer>
+        </form>
+    </div>
+</div>
+
+<!-- Venta: crear / editar -->
+<div class="modal" id="modalVenta">
+    <div class="ventana pequena">
+        <header><h3 id="tituloVenta">Editar venta</h3><button class="cerrar" data-cerrar>×</button></header>
+        <form id="formVenta" novalidate>
+            <input type="hidden" name="registroId">
+            <label>Cliente (ID)</label><input name="cliente" type="number" min="1">
+            <label>Total</label><input name="total" type="number" step="0.01" min="0">
+            <label>Vueltos</label><input name="vueltos" type="number" step="0.01" min="0">
+            <p class="form-error"></p>
+            <footer>
+                <button type="button" class="btn btn-ghost" data-cerrar>Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar</button>
+            </footer>
+        </form>
+    </div>
+</div>
+
+<!-- Venta: ver sus detalles -->
+<div class="modal" id="modalVerVenta">
+    <div class="ventana">
+        <header><h3 id="tituloVerVenta">Venta</h3><button class="cerrar" data-cerrar>×</button></header>
+        <div id="contenidoVerVenta"></div>
+        <footer><button type="button" class="btn btn-ghost" data-cerrar>Cerrar</button></footer>
+    </div>
+</div>
+
+<!-- Detalle: crear / editar -->
+<div class="modal" id="modalDetalle">
+    <div class="ventana">
+        <header><h3 id="tituloDetalle">Nuevo detalle</h3><button class="cerrar" data-cerrar>×</button></header>
+        <form id="formDetalle" novalidate>
+            <input type="hidden" name="registroId">
+            <div class="grid-2">
+                <div><label>Venta</label><select name="ventaId"></select></div>
+                <div><label>Producto</label><select name="productoId"></select></div>
+                <div><label>Cantidad</label><input name="cantidad" type="number" min="1" value="1"></div>
+                <div><label>Subtotal</label><input name="subtotal" type="number" step="0.01" min="0"></div>
+            </div>
+            <p class="muted small">El subtotal se calcula con cantidad × precio de venta; puedes cambiarlo.</p>
+            <p class="form-error"></p>
+            <footer>
+                <button type="button" class="btn btn-ghost" data-cerrar>Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar</button>
+            </footer>
+        </form>
+    </div>
+</div>
+
+<!-- Confirmar eliminación -->
+<div class="modal" id="modalConfirmar">
+    <div class="ventana pequena">
+        <header><h3>Confirmar</h3></header>
+        <p id="confirmarTexto"></p>
+        <footer>
+            <button type="button" class="btn btn-ghost" id="btnConfirmarNo">Cancelar</button>
+            <button type="button" class="btn btn-danger" id="btnConfirmarSi">Eliminar</button>
+        </footer>
+    </div>
+</div>
+
+<!-- Factura generada al realizar la venta -->
+<div class="modal" id="modalFactura">
+    <div class="ventana">
+        <header><h3>Venta registrada ✅</h3><button class="cerrar" data-cerrar>×</button></header>
+        <div id="contenidoFactura" class="factura"></div>
+        <footer>
+            <button type="button" class="btn btn-ghost" onclick="window.print()">🖨️ Imprimir</button>
+            <button type="button" class="btn btn-primary" data-cerrar>Nueva venta</button>
+        </footer>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<!-- Orden de carga: api -> ui -> módulos -> main -->
+<script src="../js/api.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/productos.js"></script>
+<script src="../js/ventas.js"></script>
+<script src="../js/detalles.js"></script>
+<script src="../js/pos.js"></script>
+<script src="../js/main.js"></script>
+</body>
+</html>
